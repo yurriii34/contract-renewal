@@ -43,20 +43,36 @@ def get_call_log():
 
 
 def _endpoint():
-    return (os.environ.get("LLM_BASE_URL") or get("llm", "base_url")
-            or get("ollama", "base_url") or "http://127.0.0.1:11434").rstrip("/")
+    """端点优先级：显式 LLM_BASE_URL > 常见 OpenAI 网关变量 > 配置 > 本机 Ollama。
+    这样线上沙箱若自带模型网关，无需改代码即可真实调用。"""
+    for key in ("LLM_BASE_URL", "OPENAI_BASE_URL", "OPENAI_API_BASE"):
+        if os.environ.get(key):
+            return os.environ[key].rstrip("/")
+    return (get("llm", "base_url") or get("ollama", "base_url")
+            or "http://127.0.0.1:11434").rstrip("/")
 
 
 def _model():
-    return os.environ.get("LLM_MODEL") or get("llm", "model") or get("ollama", "model")
+    for key in ("LLM_MODEL", "OPENAI_MODEL"):
+        if os.environ.get(key):
+            return os.environ[key]
+    return get("llm", "model") or get("ollama", "model")
 
 
 def _protocol():
-    return (os.environ.get("LLM_PROTOCOL") or get("llm", "protocol") or "ollama").lower()
+    proto = (os.environ.get("LLM_PROTOCOL") or get("llm", "protocol") or "ollama").lower()
+    # 注入了 OpenAI 兼容网关但未显式指定协议时，自动切到 openai
+    if proto == "ollama" and (os.environ.get("OPENAI_BASE_URL") or os.environ.get("OPENAI_API_BASE")) \
+            and not os.environ.get("LLM_PROTOCOL"):
+        return "openai"
+    return proto
 
 
 def _api_key():
-    return os.environ.get("LLM_API_KEY") or get("llm", "api_key") or ""
+    for key in ("LLM_API_KEY", "OPENAI_API_KEY"):
+        if os.environ.get(key):
+            return os.environ[key]
+    return get("llm", "api_key") or ""
 
 
 def _timeout():
