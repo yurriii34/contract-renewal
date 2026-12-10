@@ -8,7 +8,7 @@ from app.core.response import ok, fail
 from app.core.guard import check_guardrails, guard_summary
 from app.agents.harness import run_pipeline, run_regression, run_harness
 from app.auth.deps import require, audit, login, logout, resolve_token, AUDIT_LOG
-from app.llm.ollama_client import probe_model
+from app.llm.ollama_client import probe_model, get_call_log, _endpoint, _model, _protocol
 from app.knowledge import store as kb
 from app.knowledge.graph import get_contract_facts
 from app.knowledge.graph_view import build_graph
@@ -78,8 +78,19 @@ def models():
 @router.get("/v1/system/status")
 def system_status(user: dict = Depends(require("read"))):
     ids = get("pilot", "contract_list") or []
+    calls = get_call_log()
+    real_calls = [c for c in calls if c.get("kind") == "chat" and c.get("real_call")]
     return ok({
         "model": probe_model(),
+        "model_calls": {
+            "total": len(calls),
+            "real_chat_calls": len(real_calls),
+            "degraded_calls": len([c for c in calls
+                                   if c.get("kind") == "chat" and c.get("degraded")]),
+            "recent": list(reversed(calls))[:10],
+        },
+        "model_config": {"endpoint": _endpoint(), "model": _model(),
+                         "protocol": _protocol()},
         "pilot": {"locked": bool(ids), "contracts": ids,
                   "batch_id": get("pilot", "batch_id")},
         "knowledge": {"stats": kb.stats(), "notice": kb.evidence_notice()},
@@ -87,6 +98,15 @@ def system_status(user: dict = Depends(require("read"))):
         "current_user": {"username": user["username"], "role": user["role"],
                          "display": user.get("display", user["role"])},
     })
+
+
+@router.get("/v1/model/calls")
+def model_calls(user: dict = Depends(require("audit"))):
+    """真实模型调用证据日志（管理员/后台可见）。"""
+    calls = list(reversed(get_call_log()))
+    return ok({"total": len(calls),
+               "real_chat_calls": len([c for c in calls if c.get("kind") == "chat" and c.get("real_call")]),
+               "items": calls})
 
 
 @router.get("/v1/contracts")

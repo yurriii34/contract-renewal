@@ -238,7 +238,39 @@
   }
   async function loadStatus() {
     const res = await CRM.api('/v1/system/status');
-    document.getElementById('statusOutput').textContent = JSON.stringify(res, null, 2);
+    if (!res.ok) { document.getElementById('statusOutput').textContent = res.error?.msg || '加载失败'; return; }
+    const d = res.data;
+    const m = d.model || {};
+    const mc = d.model_calls || {};
+    const cfg = d.model_config || {};
+    const online = !!m.online && !!(m.probe && m.probe.real_call);
+    const pill = online
+      ? '<span class="pill p-ok">● 在线 · 真实可调用</span>'
+      : '<span class="pill p-warn">● 离线 · 降级抽取</span>';
+    const calls = (mc.recent || []).map(c => {
+      const real = c.kind === 'chat' && c.real_call;
+      const kind = c.kind === 'probe' ? '探测' : '核对调用';
+      const state = real ? '<span class="pill p-ok">真实调用</span>'
+        : (c.kind === 'chat' ? '<span class="pill p-warn">降级</span>' : '<span class="pill p-ok">探测</span>');
+      return '<tr><td class="mono">' + CRM.esc(String(c.started_at||'').slice(11,19)) + '</td>' +
+        '<td>' + kind + '</td><td>' + state + '</td>' +
+        '<td>' + (c.elapsed_ms!=null ? c.elapsed_ms + ' ms' : '—') + '</td>' +
+        '<td>' + (c.http_status!=null ? c.http_status : '—') + '</td>' +
+        '<td class="mono">' + CRM.esc(c.call_id||'') + '</td>' +
+        '<td class="muted">' + CRM.esc((c.response_excerpt||c.reason||'').slice(0,60)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7">暂无调用记录，去「核对工作台」执行一次核对即可产生证据</td></tr>';
+    document.getElementById('statusOutput').innerHTML =
+      '<div class="result-row"><b>模型状态：</b>' + pill + '</div>' +
+      '<div class="result-row">模型名：<b>' + CRM.esc(m.model||'') + '</b> · 协议：' + CRM.esc(m.provider||'') +
+        ' · 端点：' + CRM.esc(cfg.endpoint||m.endpoint||'') + '</div>' +
+      '<div class="result-row">探测结论：' + CRM.esc(m.reason||'') + '</div>' +
+      '<div class="result-row">累计真实调用：<b>' + (mc.real_chat_calls||0) + '</b> 次 · 降级 ' +
+        (mc.degraded_calls||0) + ' 次 · 探测记录 ' + (mc.total||0) + ' 条</div>' +
+      '<h3 style="margin-top:14px;font-size:13px">最近调用证据（请求 / 响应 / 耗时 / 编号）</h3>' +
+      '<table style="margin-top:8px"><thead><tr><th>时间</th><th>类型</th><th>状态</th>' +
+        '<th>耗时</th><th>HTTP</th><th>调用编号</th><th>响应摘要</th></tr></thead><tbody>' + calls + '</tbody></table>' +
+      '<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">查看原始 JSON</summary>' +
+      '<pre style="margin-top:8px">' + CRM.esc(JSON.stringify(d, null, 2)) + '</pre></details>';
   }
   async function loadAudit() {
     const res = await CRM.api('/api/audit/logs');
@@ -295,11 +327,22 @@
     }
     const d = res.data;
     const ch = (d.check.model_data && d.check.model_data.changes) || [];
+    const tr = d.check.model_trace || {};
+    const real = !!tr.real_call;
+    const callBadge = real
+      ? '<span class="pill p-ok">● 真实模型调用</span>'
+      : '<span class="pill p-warn">● 确定性降级（未调用模型）</span>';
     document.getElementById('checkResult').innerHTML =
       '<div class="result-row">范围：<span class="pill ' + (d.scope.in_scope?'p-ok':'p-warn') + '">' + CRM.esc(d.scope.reason) + '</span></div>' +
       '<div class="result-row">版本一致性：<span class="pill ' + (d.version_check.consistent?'p-ok':'p-warn') + '">' + CRM.esc(d.version_check.reason) + '</span></div>' +
       '<div class="result-row">关联编号：' + CRM.esc(d.link_check.reason) + '</div>' +
-      '<div class="result-row">抽取说明：' + CRM.esc(d.check.model_reason) + ' · schema 合规：' + d.check.schema_valid + '</div>' +
+      '<div class="result-row" style="margin-top:6px"><b>抽取说明：</b>' + callBadge + ' ' + CRM.esc(d.check.model_reason) + '</div>' +
+      '<div class="result-row" style="font-size:12px;color:var(--sub)">' +
+        '调用耗时：<b>' + (tr.elapsed_ms!=null ? tr.elapsed_ms + ' ms' : '—') + '</b>' +
+        ' · HTTP ' + (tr.http_status!=null ? tr.http_status : '—') +
+        ' · 调用编号 <span class="mono">' + CRM.esc(tr.call_id||'—') + '</span>' +
+        ' · 模型 ' + CRM.esc(tr.model||'—') + ' · schema 合规：' + d.check.schema_valid + '</div>' +
+      '<div class="result-row"><b>模型原始返回（片段）：</b><pre>' + CRM.esc(tr.response_excerpt||'（无，未发生真实调用）') + '</pre></div>' +
       '<div class="result-row"><b>变更草稿</b><pre>' + CRM.esc(JSON.stringify(ch, null, 1)) + '</pre></div>' +
       '<div class="result-row">人工闸门：<span class="pill p-warn">' + (d.human_review.required?'转人工':'无需') + '</span></div>' +
       '<div class="result-row">原因：' + CRM.esc((d.human_review.reasons||[]).join('；')) + '</div>' +

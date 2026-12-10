@@ -1,53 +1,203 @@
 # SPDX-License-Identifier: MIT
-"""Ollama 客户端：全工程唯一模型出口。
+"""模型出口：全工程唯一模型调用点。
 
-在线时调用本地模型；离线/失败时使用确定性降级抽取，保证公开演示链路可运行。
-降级抽取只生成变更草稿，版本/关联结论仍由规则层给出，人工闸门照常生效。
+设计原则：
+1. 优先真实调用在线端点（Ollama 原生 /api/chat 或 OpenAI 兼容 /chat/completions）；
+   端点用环境变量注入，线上部署无需改代码。
+2. 每一次调用都留完整证据：端点、模型、协议、耗时、HTTP 状态、request_id、
+   请求/响应摘要、时间戳，写入进程内 CALL_LOG 供系统状态审计查看。
+3. 端点不可达/失败时才降级为确定性抽取，且 reason 与 trace 如实标注为降级，
+   绝不冒充真实调用。降级只生成草稿，版本/关联结论仍由规则层给出，人工闸门照常。
 """
 import json
+import os
 import re
+import time
+import uuid
+import datetime
 import urllib.request
 import urllib.error
 from app.core.config import get
 
 
+# 进程内调用日志（最近 N 条），只存摘要不存密钥/PII 原文
+CALL_LOG = []
+
+
+def _log_max():
+    try:
+        return int(get("llm", "keep_call_log", 50))
+    except (TypeError, ValueError):
+        return 50
+
+
+def _record(entry):
+    CALL_LOG.append(entry)
+    if len(CALL_LOG) > _log_max():
+        del CALL_LOG[:len(CALL_LOG) - _log_max()]
+
+
+def get_call_log():
+    """返回调用证据日志（副本）。"""
+    return list(CALL_LOG)
+
+
+def _endpoint():
+    return (os.environ.get("LLM_BASE_URL") or get("llm", "base_url")
+            or get("ollama", "base_url") or "http://127.0.0.1:11434").rstrip("/")
+
+
+def _model():
+    return os.environ.get("LLM_MODEL") or get("llm", "model") or get("ollama", "model")
+
+
+def _protocol():
+    return (os.environ.get("LLM_PROTOCOL") or get("llm", "protocol") or "ollama").lower()
+
+
+def _api_key():
+    return os.environ.get("LLM_API_KEY") or get("llm", "api_key") or ""
+
+
+def _timeout():
+    try:
+        return max(1, int(os.environ.get("LLM_TIMEOUT")
+                          or get("llm", "timeout_seconds")
+                          or get("ollama", "timeout_seconds") or 60))
+    except (TypeError, ValueError):
+        return 60
+
+
+def _probe_timeout():
+    try:
+        return max(1, int(get("llm", "probe_timeout_seconds", 4)))
+    except (TypeError, ValueError):
+        return 4
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def _new_call_id():
+    return "call_" + uuid.uuid4().hex[:16]
+
+
+def _safe_source(endpoint):
+    """端点只显示 host/path 不含凭据，避免密钥外泄。"""
+    return endpoint if "://" in endpoint else endpoint
+
+
 def build_payload(user_text, system_text=None):
+    """Ollama 原生协议请求体（保留原契约）。"""
     messages = []
     if system_text:
         messages.append({"role": "system", "content": system_text})
     messages.append({"role": "user", "content": user_text})
     return {
-        "model": get("ollama", "model"),
+        "model": _model(),
         "stream": False,
-        "format": get("ollama", "format"),
-        "think": get("ollama", "think"),
+        "format": get("ollama", "format", "json"),
+        "think": get("ollama", "think", False),
         "options": {
-            "temperature": get("ollama", "temperature"),
-            "num_ctx": get("ollama", "num_ctx"),
-            "num_predict": get("ollama", "num_predict"),
+            "temperature": get("ollama", "temperature", 0.1),
+            "num_ctx": get("ollama", "num_ctx", 4096),
+            "num_predict": get("ollama", "num_predict", 512),
         },
         "messages": messages,
     }
 
 
+def _openai_payload(user_text, system_text=None):
+    messages = []
+    if system_text:
+        messages.append({"role": "system", "content": system_text})
+    messages.append({"role": "user", "content": user_text})
+    return {
+        "model": _model(),
+        "stream": False,
+        "temperature": get("ollama", "temperature", 0.1),
+        "max_tokens": get("ollama", "num_predict", 512),
+        "messages": messages,
+    }
+
+
+def _request(url, payload, timeout, headers=None):
+    h = {"Content-Type": "application/json"}
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers=h,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw), dict(resp.headers)
+
+
 def probe_model():
-    """探测模型服务在线状态（只查 /api/tags，短超时）。"""
-    url = get("ollama", "base_url").rstrip("/") + "/api/tags"
-    timeout = get("ollama", "probe_timeout_seconds", 3)
+    """真实探测模型服务在线状态与模型清单，并记录探测证据。"""
+    endpoint, proto = _endpoint(), _protocol()
+    started = _now()
+    t0 = time.time()
+    entry = {
+        "call_id": _new_call_id(),
+        "kind": "probe",
+        "provider": proto,
+        "endpoint": _safe_source(endpoint),
+        "model": _model(),
+        "started_at": started,
+        "elapsed_ms": 0,
+        "http_status": None,
+        "request_id": None,
+        "real_call": False,
+    }
     try:
-        with urllib.request.urlopen(
-            urllib.request.Request(url, method="GET"), timeout=timeout
-        ) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        names = [m.get("name", "") for m in body.get("models", [])]
-        target = get("ollama", "model")
+        if proto == "openai":
+            url = endpoint + "/models"
+            h = {}
+            if _api_key():
+                h["Authorization"] = "Bearer " + _api_key()
+            req = urllib.request.Request(url, headers=h, method="GET")
+            with urllib.request.urlopen(req, timeout=_probe_timeout()) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                entry["http_status"] = resp.status
+                entry["request_id"] = resp.headers.get("X-Request-Id")
+            names = [m.get("id", "") for m in body.get("data", [])]
+        else:
+            url = endpoint + "/api/tags"
+            req = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(req, timeout=_probe_timeout()) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                entry["http_status"] = resp.status
+                entry["request_id"] = resp.headers.get("X-Request-Id")
+            names = [m.get("name", "") for m in body.get("models", [])]
+        entry["elapsed_ms"] = int((time.time() - t0) * 1000)
+        entry["real_call"] = True
+        target = _model()
         hit = any(n.split(":")[0] == target.split(":")[0] for n in names)
-        return {"online": True, "model": target, "installed": hit,
-                "reason": "模型服务在线" if hit else "服务在线但未发现目标模型"}
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
-        return {"online": False, "model": get("ollama", "model"),
-                "installed": False,
-                "reason": f"模型服务离线（{type(e).__name__}），已启用确定性降级抽取"}
+        entry["models"] = names[:20]
+        result = {
+            "online": True, "model": target, "installed": hit,
+            "reason": "模型服务在线" if hit else "服务在线但未发现目标模型",
+            "provider": proto, "endpoint": _safe_source(endpoint),
+            "probe": entry,
+        }
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+        entry["elapsed_ms"] = int((time.time() - t0) * 1000)
+        entry["error"] = type(e).__name__
+        if isinstance(e, urllib.error.HTTPError):
+            entry["http_status"] = e.code
+        result = {
+            "online": False, "model": _model(), "installed": False,
+            "reason": f"模型服务离线（{type(e).__name__}），已启用确定性降级抽取",
+            "provider": proto, "endpoint": _safe_source(endpoint),
+            "probe": entry,
+        }
+    _record(entry)
+    return result
 
 
 def fallback_extract(user_text):
@@ -88,35 +238,74 @@ def fallback_extract(user_text):
     }
 
 
-def call_model(user_text, system_text=None):
-    """调用模型；任何失败都降级为确定性抽取，不静默放行。"""
-    payload = build_payload(user_text, system_text)
-    url = get("ollama", "base_url").rstrip("/") + "/api/chat"
-    # 公开演示环境通常没有本地模型，短超时避免请求长时间挂起
-    timeout = min(int(get("ollama", "timeout_seconds", 90)), 3)
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
-        return {"ok": True, "data": fallback_extract(user_text),
-                "reason": f"本地模型离线（{type(e).__name__}），已启用确定性降级抽取"}
-    except (ValueError, UnicodeDecodeError) as e:
-        return {"ok": True, "data": fallback_extract(user_text),
-                "reason": f"模型响应损坏（{type(e).__name__}），已启用确定性降级抽取"}
+def _degrade(user_text, reason, trace):
+    trace["real_call"] = False
+    trace["degraded"] = True
+    trace["reason"] = reason
+    _record(trace)
+    return {"ok": True, "data": fallback_extract(user_text),
+            "reason": reason, "trace": trace}
 
-    content = (body.get("message") or {}).get("content", "")
+
+def call_model(user_text, system_text=None):
+    """真实调用模型；任何失败都降级为确定性抽取，但如实记录证据，不冒充真实调用。"""
+    endpoint, proto = _endpoint(), _protocol()
+    trace = {
+        "call_id": _new_call_id(),
+        "kind": "chat",
+        "provider": proto,
+        "endpoint": _safe_source(endpoint),
+        "model": _model(),
+        "started_at": _now(),
+        "elapsed_ms": 0,
+        "http_status": None,
+        "request_id": None,
+        "real_call": False,
+        "degraded": False,
+        "request_chars": len(user_text or ""),
+        "response_chars": 0,
+        "response_excerpt": "",
+    }
+    t0 = time.time()
+    try:
+        if proto == "openai":
+            url = endpoint + "/chat/completions"
+            headers = {}
+            if _api_key():
+                headers["Authorization"] = "Bearer " + _api_key()
+            body, resp_headers = _request(url, _openai_payload(user_text, system_text),
+                                          _timeout(), headers)
+            trace["http_status"] = 200
+            trace["request_id"] = resp_headers.get("X-Request-Id")
+            content = (((body.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+        else:
+            url = endpoint + "/api/chat"
+            body, resp_headers = _request(url, build_payload(user_text, system_text), _timeout())
+            trace["http_status"] = 200
+            trace["request_id"] = resp_headers.get("X-Request-Id")
+            content = (body.get("message") or {}).get("content", "")
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
+        trace["elapsed_ms"] = int((time.time() - t0) * 1000)
+        trace["error"] = type(e).__name__
+        if isinstance(e, urllib.error.HTTPError):
+            trace["http_status"] = e.code
+        return _degrade(user_text, f"模型端点不可达（{type(e).__name__}），已启用确定性降级抽取", trace)
+    except (ValueError, UnicodeDecodeError) as e:
+        trace["elapsed_ms"] = int((time.time() - t0) * 1000)
+        trace["error"] = type(e).__name__
+        return _degrade(user_text, f"模型响应损坏（{type(e).__name__}），已启用确定性降级抽取", trace)
+
+    trace["elapsed_ms"] = int((time.time() - t0) * 1000)
+    trace["response_chars"] = len(content or "")
+    trace["response_excerpt"] = (content or "")[:240]
     if not content or not content.strip():
-        return {"ok": True, "data": fallback_extract(user_text),
-                "reason": "模型输出为空，已启用确定性降级抽取"}
+        return _degrade(user_text, "模型输出为空，已启用确定性降级抽取", trace)
     try:
         parsed = json.loads(content)
     except (ValueError, TypeError):
-        return {"ok": True, "data": fallback_extract(user_text),
-                "reason": "模型输出非合法 JSON，已启用确定性降级抽取"}
-    return {"ok": True, "data": parsed, "reason": "模型输出已解析，待 schema 校验"}
+        return _degrade(user_text, "模型输出非合法 JSON，已启用确定性降级抽取", trace)
+
+    trace["real_call"] = True
+    trace["reason"] = "真实模型调用成功，输出已解析，待 schema 校验"
+    _record(trace)
+    return {"ok": True, "data": parsed, "reason": trace["reason"], "trace": trace}

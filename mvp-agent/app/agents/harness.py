@@ -53,6 +53,7 @@ def capability_check(batch_id, contract_id, contract_doc, handover_doc, oral_tex
         "model_data": md, "schema_valid": schema_valid,
         "version_result": vr, "link_result": link_result,
         "evidence": evidence, "model_reason": model["reason"],
+        "model_trace": model.get("trace"),
         "normalization_notes": norm_notes,
     }
 

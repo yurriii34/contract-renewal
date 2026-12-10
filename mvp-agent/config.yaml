@@ -17,6 +17,18 @@ ollama:
   timeout_seconds: 90
   probe_timeout_seconds: 3
 
+# 真实模型调用通道。线上部署时用环境变量覆盖，无需改代码：
+#   LLM_BASE_URL  模型端点（Ollama 原生或 OpenAI 兼容）
+#   LLM_MODEL     模型名
+#   LLM_PROTOCOL  ollama | openai
+#   LLM_API_KEY   OpenAI 兼容端点的 key（不写入本文件）
+# 未注入端点时回落到上面的 ollama 段；端点不可达时才降级抽取，且如实标注。
+llm:
+  protocol: ollama
+  timeout_seconds: 60
+  probe_timeout_seconds: 4
+  keep_call_log: 50
+
 pilot:
   batch_id: FSG-RENEW-1105-01
   contract_list:
