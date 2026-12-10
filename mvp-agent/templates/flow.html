@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现状流程图 · 合同续签与变更交接智能体系统</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  .flow-wrap{max-width:1040px;margin:0 auto;padding:36px 22px 70px}
+  .flow-head a{color:var(--brand);text-decoration:none;font-size:13px}
+  .flow-head h1{font-size:24px;margin:10px 0 6px}
+  .flow-head p{color:var(--sub);margin:0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:16px 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .flow-svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+  .decision-table{margin-top:26px}
+  .node-label{font:600 13px "Microsoft YaHei",sans-serif;fill:#1f2329}
+  .node-sub{font:11px "Microsoft YaHei",sans-serif;fill:#646a73}
+</style>
+</head>
+<body>
+<div class="flow-wrap">
+  <div class="flow-head">
+    <a href="/">← 交付索引</a>
+    <h1>现状流程图 · Current State Flow</h1>
+    <p>fsg-contract ｜ 菱形＝必须人工的判断点（6 个）｜ 红色＝现状问题路径 ｜ 合成演练事实</p>
+  </div>
+  <div class="legend">
+    <span><i class="swatch" style="background:#e8f3ff"></i>流程环节</span>
+    <span><i class="swatch" style="background:#fff3e8"></i>人工判断点</span>
+    <span><i class="swatch" style="background:#ffe0e0"></i>现状问题路径（f10/f11/f23/f30/f42）</span>
+  </div>
+
+  <svg class="flow-svg" viewBox="0 0 900 1290" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#8a939e"/>
+      </marker>
+      <marker id="arrR" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#f53f3f"/>
+      </marker>
+    </defs>
+    <g stroke="#8a939e" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+      <line x1="380" y1="74" x2="380" y2="95"/>
+      <line x1="380" y1="125" x2="380" y2="158"/>
+      <line x1="380" y1="202" x2="380" y2="228"/>
+      <line x1="380" y1="258" x2="380" y2="292"/>
+      <line x1="380" y1="336" x2="380" y2="362"/>
+      <line x1="380" y1="392" x2="380" y2="418"/>
+      <line x1="380" y1="448" x2="380" y2="482"/>
+      <line x1="380" y1="526" x2="380" y2="552"/>
+      <line x1="380" y1="582" x2="380" y2="616"/>
+      <line x1="380" y1="660" x2="380" y2="686"/>
+      <line x1="380" y1="716" x2="380" y2="750"/>
+      <line x1="380" y1="794" x2="380" y2="828"/>
+      <line x1="380" y1="872" x2="380" y2="906"/>
+      <line x1="380" y1="950" x2="380" y2="976"/>
+      <line x1="380" y1="1006" x2="380" y2="1040"/>
+      <line x1="380" y1="1084" x2="380" y2="1118"/>
+    </g>
+    <g stroke="#f53f3f" stroke-width="1.6" fill="none" marker-end="url(#arrR)" stroke-dasharray="5 4">
+      <path d="M500,110 L640,158"/>
+      <path d="M500,243 L640,292"/>
+      <path d="M260,433 L150,482"/>
+      <path d="M500,577 L640,616"/>
+      <path d="M500,761 L640,750"/>
+      <path d="M500,1023 L640,1040"/>
+    </g>
+
+    <g>
+      <rect x="260" y="30" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="58" text-anchor="middle">经办发起续签 / 变更</text>
+
+      <polygon points="380,95 500,110 380,125 260,110" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="114" text-anchor="middle">① 电话/IM 是否改了条件？</text>
+
+      <rect x="260" y="158" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="186" text-anchor="middle">填写续签单</text>
+
+      <rect x="640" y="136" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="750" y="155" text-anchor="middle" fill="#b3261e">口头记录变更</text>
+      <text class="node-sub" x="750" y="170" text-anchor="middle">f10 · 未回写</text>
+
+      <polygon points="380,228 500,243 380,258 260,243" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="247" text-anchor="middle">② 变更是否回写续签单？</text>
+
+      <rect x="640" y="270" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="750" y="289" text-anchor="middle" fill="#b3261e">续签单仍为旧版本</text>
+      <text class="node-sub" x="750" y="304" text-anchor="middle">f10 · 版本不符</text>
+
+      <rect x="260" y="292" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="320" text-anchor="middle">填写交接单</text>
+
+      <polygon points="380,362 500,377 380,392 260,377" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="381" text-anchor="middle">③ 版本与关键字段能否确认？</text>
+
+      <rect x="40" y="460" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="150" y="479" text-anchor="middle" fill="#b3261e">法务退回修改</text>
+      <text class="node-sub" x="150" y="494" text-anchor="middle">f30 · 肉眼发现</text>
+
+      <polygon points="380,418 500,433 380,448 260,433" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="437" text-anchor="middle">④ 是否有统一关联编号？</text>
+
+      <rect x="640" y="594" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="750" y="613" text-anchor="middle" fill="#b3261e">人工翻找</text>
+      <text class="node-sub" x="750" y="628" text-anchor="middle">f23 · 四系统切换</text>
+
+      <rect x="260" y="482" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="510" text-anchor="middle">法务审核</text>
+
+      <polygon points="380,552 500,567 380,582 260,567" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="571" text-anchor="middle">⑤ 结论能否关联来源与复核？</text>
+
+      <rect x="640" y="728" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="750" y="747" text-anchor="middle" fill="#b3261e">追溯困难</text>
+      <text class="node-sub" x="750" y="762" text-anchor="middle">f42 · 无来源位置</text>
+
+      <rect x="260" y="616" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="644" text-anchor="middle">第三方签章</text>
+      <rect x="260" y="690" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="718" text-anchor="middle">归档</text>
+
+      <polygon points="380,750 500,765 380,780 260,765" fill="#fff3e8" stroke="#ffcf94"/>
+      <text class="node-sub" x="380" y="769" text-anchor="middle">⑥ 到岗条件与交接单一致？</text>
+
+      <rect x="640" y="1018" width="220" height="44" rx="8" fill="#ffe0e0" stroke="#f5a3a3"/>
+      <text class="node-label" x="750" y="1037" text-anchor="middle" fill="#b3261e">返工</text>
+      <text class="node-sub" x="750" y="1052" text-anchor="middle">f11 · 到岗才发现</text>
+
+      <rect x="260" y="828" width="240" height="44" rx="8" fill="#e8f3ff" stroke="#c3d3e6"/>
+      <text class="node-label" x="380" y="856" text-anchor="middle">完成</text>
+    </g>
+  </svg>
+
+  <div class="card decision-table">
+    <h2>六个判断点与系统落点</h2>
+    <table>
+      <thead><tr><th>#</th><th>判断点</th><th>依据</th><th>系统落点</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>电话是否改了条件</td><td>f10 f11</td><td>模型抽取口头变更（草稿）</td></tr>
+        <tr><td>2</td><td>变更是否回写续签单</td><td>f10 f23</td><td>版本一致性规则</td></tr>
+        <tr><td>3</td><td>版本与关键字段能否确认</td><td>f30</td><td>compare_versions</td></tr>
+        <tr><td>4</td><td>是否有统一关联编号</td><td>f23</td><td>resolve_links</td></tr>
+        <tr><td>5</td><td>结果能否关联来源与复核</td><td>f42</td><td>source_ref + 人工闸门</td></tr>
+        <tr><td>6</td><td>到岗条件与交接单是否一致</td><td>f50 f11</td><td>人工签认 confirm</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

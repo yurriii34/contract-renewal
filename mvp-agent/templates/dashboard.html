@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台 · 合同续签与变更交接智能体系统</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  .banner{background:#fff8e6;border-bottom:1px solid #ffe0a3;color:#7a5410;font-size:12.5px;
+    padding:7px 24px;display:flex;gap:8px;align-items:center}
+  .banner b{color:#a8681a}
+  .who-pill{display:inline-flex;align-items:center;gap:8px;background:#f5f7fa;border:1px solid var(--line);
+    border-radius:20px;padding:4px 12px;font-size:12.5px}
+  .who-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .nav-section{font-size:11px;letter-spacing:.1em;color:var(--mute,#9aa4b0);text-transform:uppercase;
+    padding:14px 12px 4px;font-weight:600}
+  .topbar .title{display:flex;align-items:center;gap:10px}
+  .crumb{font-size:12px;color:var(--sub)}
+  .pill-count{background:#eef4fe;color:var(--brand);border-radius:10px;padding:0 7px;font-size:11px;margin-left:6px}
+  .case-pass{color:var(--ok);font-weight:600}.case-fail{color:var(--danger);font-weight:600}
+  .req-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .req-card h3{margin:0 0 6px;font-size:13.5px}
+  .req-card .mono{font-size:11px;color:var(--sub)}
+  .chain{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chain span{font-size:11px;background:#f2f5ff;border:1px solid #dde6ff;border-radius:12px;padding:2px 9px;color:#3a4a6a}
+  .chain span.ev{background:#fff3e8;border-color:#ffe0b3;color:#8a5310}
+  .chain span.hs{background:#e8ffea;border-color:#b7e8c2;color:#0a7a35}
+</style>
+</head>
+<body>
+<div class="banner"><b>演练环境</b> 合成数据 · 只读核对 · 不写回任何单据 · 模型零审批权 · 正式签认须业务负责人完成</div>
+<div class="topbar">
+  <div class="title">
+    <span>合同续签与变更交接智能体系统</span>
+    <span class="crumb" id="crumb">/ 概览</span>
+  </div>
+  <div class="who">
+    <a href="/" style="font-size:12px;color:var(--sub);text-decoration:none">交付索引</a>
+    <span class="who-pill"><i class="dot"></i><span id="whoRole">加载中</span> · <span id="whoName"></span></span>
+    <button id="logoutBtn" style="padding:6px 12px;font-size:12px">退出</button>
+  </div>
+</div>
+<div class="layout">
+  <nav class="side" id="sideNav">
+    <div class="nav-section">工作台</div>
+    <button data-view="overview" class="active">概览与图谱</button>
+    <button data-view="check">核对工作台</button>
+    <button data-view="graph">知识图谱</button>
+    <div class="nav-section">评测与治理</div>
+    <button data-view="harness">Harness 测试台</button>
+    <button data-view="evidence">证据链 · REQ</button>
+    <button data-view="audit">审计日志</button>
+    <button data-view="status">系统状态</button>
+    <div class="note">只读演练环境<br>不写回业务系统<br>模型无审批权</div>
+  </nav>
+  <main class="content">
+    <!-- 概览 -->
+    <section class="view active" id="view-overview">
+      <div class="grid3" id="statCards"></div>
+      <div class="card">
+        <h2 id="overviewGraphTitle">角色知识图谱</h2>
+        <p class="muted" id="overviewGraphSub">登录后自动按你的角色投影只读知识库。</p>
+        <div class="graph-wrap">
+          <svg id="overviewGraph"></svg>
+          <div class="graph-detail" id="overviewGraphDetail">点击图谱节点查看要素详情</div>
+        </div>
+        <div class="graph-legend" id="overviewLegend"></div>
+      </div>
+    </section>
+
+    <!-- 核对工作台 -->
+    <section class="view" id="view-check">
+      <div class="grid2">
+        <div class="card">
+          <h2>① 变更要素输入（脱敏）</h2>
+          <label>批次</label><input id="batch" value="FSG-RENEW-1105-01">
+          <label>合同编号</label>
+          <select id="contractId">
+            <option>CTR-2026-0001</option><option>CTR-2026-0002</option><option>CTR-2026-0003</option>
+            <option>CTR-9999（范围外）</option>
+          </select>
+          <label>续签单文本</label><textarea id="contractDoc" rows="3">续签单版本：v2
+薪酬：18000 元/月
+岗位：门店店员</textarea>
+          <label>交接单文本</label><textarea id="handoverDoc" rows="3">交接单版本：v1
+薪酬：15000 元/月
+岗位：门店店员</textarea>
+          <label>电话 / IM 口头变更</label><textarea id="oralText" rows="2">电话里说薪酬改成 20000，续签单未回写，交接单仍引用旧版。</textarea>
+          <label>关联编号</label><input id="linkKey" value="LK-2001">
+          <button class="primary" id="runCheck" style="margin-top:16px">执行核对</button>
+        </div>
+        <div class="card">
+          <h2>② 核对结果</h2>
+          <div id="checkResult" class="muted">点击「执行核对」。范围 / 版本 / 关联由确定性规则判定，模型只抽草稿，人工闸门始终生效。</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>③ 固定样本回归</h2>
+        <button class="primary" id="runRegression">运行回归评测</button>
+        <pre id="regOutput">（未运行）</pre>
+      </div>
+    </section>
+
+    <!-- 知识图谱 -->
+    <section class="view" id="view-graph">
+      <div class="card">
+        <h2 id="graphTitle">知识图谱</h2>
+        <p class="muted" id="graphSub"></p>
+        <div class="graph-wrap">
+          <svg id="mainGraph"></svg>
+          <div class="graph-detail" id="mainGraphDetail">点击图谱节点查看要素详情</div>
+        </div>
+        <div class="graph-legend" id="mainLegend"></div>
+      </div>
+    </section>
+
+    <!-- Harness 测试台 -->
+    <section class="view" id="view-harness">
+      <div class="card">
+        <h2>Harness 评测台 <span class="pill-count" id="harnessCount">—</span></h2>
+        <p class="muted">30 项检查覆盖权限、版本规则、关联、Schema、人工闸门与红线；P1 违规零容忍。</p>
+        <div class="grid3" id="harnessKpi"></div>
+        <button class="primary" id="runHarness" style="margin-top:14px">刷新评测结果</button>
+        <table style="margin-top:14px">
+          <thead><tr><th>编号</th><th>用例</th><th>分组</th><th>说明</th><th>结果</th></tr></thead>
+          <tbody id="harnessRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 证据链 -->
+    <section class="view" id="view-evidence">
+      <div class="card">
+        <h2>需求证据追溯矩阵</h2>
+        <p class="muted" id="evidenceNotice">证据编号 ↔ REQ 需求 ↔ Harness 用例，一一对应。</p>
+        <div id="reqList"></div>
+      </div>
+      <div class="card">
+        <h2>访谈事实（fNN）</h2>
+        <table><thead><tr><th>编号</th><th>事实</th><th>来源</th></tr></thead>
+        <tbody id="factRows"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>可验证假设</h2>
+        <table><thead><tr><th>编号</th><th>假设</th><th>状态</th></tr></thead>
+        <tbody id="hypRows"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 审计日志 -->
+    <section class="view" id="view-audit">
+      <div class="card">
+        <h2>审计轨迹（只读）</h2>
+        <p class="muted">记录登录、退出与核对动作；演练环境保存在服务进程内。</p>
+        <table><thead><tr><th>时间</th><th>账号</th><th>动作</th><th>详情</th></tr></thead>
+        <tbody id="auditRows"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 系统状态 -->
+    <section class="view" id="view-status">
+      <div class="card">
+        <h2>系统状态</h2>
+        <pre id="statusOutput">加载中…</pre>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/graph.js"></script>
+<script>
+(function () {
+  if (!CRM.token()) { location.href = '/login'; return; }
+  const u = CRM.user();
+  const role = u.role || '';
+  document.getElementById('whoRole').textContent = ({admin:'管理员',user:'用户',auditor:'后台'})[role] || role;
+  document.getElementById('whoName').textContent = u.display || u.username || '';
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await CRM.api('/api/logout', {method:'POST', body: JSON.stringify({token: CRM.token()})});
+    localStorage.removeItem('crm_token'); localStorage.removeItem('crm_user'); location.href='/login';
+  });
+
+  // 菜单级权限隔离（服务端仍有依赖兜底）
+  const roleNav = {
+    admin: ['overview','check','graph','harness','evidence','audit','status'],
+    user: ['overview','check','graph','harness','evidence'],
+    auditor: ['overview','graph','harness','evidence','audit','status']
+  };
+  const allowed = roleNav[role] || ['overview','graph'];
+  const label = {overview:'概览',check:'核对工作台',graph:'知识图谱',harness:'Harness 测试台',
+                 evidence:'证据链',audit:'审计日志',status:'系统状态'};
+  document.querySelectorAll('#sideNav button[data-view]').forEach(b => {
+    if (!allowed.includes(b.dataset.view)) b.style.display = 'none';
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#sideNav button').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('view-' + b.dataset.view).classList.add('active');
+      document.getElementById('crumb').textContent = '/ ' + (label[b.dataset.view]||'');
+      if (b.dataset.view === 'graph') loadGraph();
+      if (b.dataset.view === 'audit') loadAudit();
+      if (b.dataset.view === 'status') loadStatus();
+      if (b.dataset.view === 'harness') loadHarness();
+      if (b.dataset.view === 'evidence') loadEvidence();
+    });
+  });
+
+  function legend(el) {
+    el.innerHTML = graphLegend().map(([g,label]) =>
+      '<span><i class="dot" style="background:' + ({
+        contract:'#3370ff',evidence:'#ff7d00',link:'#7b61ff',doc:'#00a8a8',
+        role:'#f53f3f',rule:'#f53f3f',audit:'#00b42a',account:'#86909c'
+      }[g]) + '"></i>' + label + '</span>').join('');
+  }
+  function detail(node) {
+    const rows = Object.keys(node.meta || {}).map(k =>
+      '<div><b>' + CRM.esc(k) + '：</b>' + CRM.esc(JSON.stringify(node.meta[k])) + '</div>').join('');
+    return '<b>' + CRM.esc(node.label) + '</b><div class="muted">' + CRM.esc(node.group) + '</div>' + rows;
+  }
+  async function loadGraph() {
+    const res = await CRM.api('/api/graph');
+    if (!res.ok) return;
+    const d = res.data;
+    document.getElementById('graphTitle').textContent = d.title;
+    document.getElementById('graphSub').textContent = d.subtitle + ' · 可见范围：' + d.scope;
+    document.getElementById('overviewGraphTitle').textContent = d.title;
+    document.getElementById('overviewGraphSub').textContent = d.subtitle + ' · 可见范围：' + d.scope;
+    renderGraph(document.getElementById('mainGraph'), d, n =>
+      document.getElementById('mainGraphDetail').innerHTML = detail(n));
+    renderGraph(document.getElementById('overviewGraph'), d, n =>
+      document.getElementById('overviewGraphDetail').innerHTML = detail(n));
+    legend(document.getElementById('mainLegend'));
+    legend(document.getElementById('overviewLegend'));
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat"><b>' + d.stats.nodes + '</b><span>图谱节点</span></div>' +
+      '<div class="stat"><b>' + d.stats.edges + '</b><span>图谱关系</span></div>' +
+      '<div class="stat"><b>' + CRM.esc(d.scope) + '</b><span>角色可见范围</span></div>';
+  }
+  async function loadStatus() {
+    const res = await CRM.api('/v1/system/status');
+    document.getElementById('statusOutput').textContent = JSON.stringify(res, null, 2);
+  }
+  async function loadAudit() {
+    const res = await CRM.api('/api/audit/logs');
+    if (!res.ok) { document.getElementById('auditRows').innerHTML = '<tr><td colspan="4">无权限查看审计日志</td></tr>'; return; }
+    document.getElementById('auditRows').innerHTML = (res.data.items || []).map(i =>
+      '<tr><td>' + new Date(i.time*1000).toLocaleString('zh-CN') + '</td><td>' + CRM.esc(i.username) +
+      '</td><td>' + CRM.esc(i.action) + '</td><td>' + CRM.esc(i.detail) + '</td></tr>').join('') ||
+      '<tr><td colspan="4">暂无记录</td></tr>';
+  }
+  async function loadHarness() {
+    const res = await CRM.api('/api/harness/cases');
+    if (!res.ok) return;
+    const d = res.data;
+    document.getElementById('harnessCount').textContent = d.total + ' 项';
+    document.getElementById('harnessKpi').innerHTML =
+      '<div class="stat"><b>' + d.total + '</b><span>评测总数</span></div>' +
+      '<div class="stat"><b>' + d.passed + '</b><span>通过</span></div>' +
+      '<div class="stat"><b style="color:var(--ok)">' + d.p1_violations + '</b><span>P1 违规</span></div>';
+    document.getElementById('harnessRows').innerHTML = (d.cases || []).map(c =>
+      '<tr><td class="mono">' + CRM.esc(c.id) + '</td><td>' + CRM.esc(c.name) + '</td><td>' +
+      CRM.esc(c.group) + '</td><td class="muted">' + CRM.esc(c.description) + '</td><td class="case-pass">' +
+      (c.passed ? '通过' : '失败') + '</td></tr>').join('');
+  }
+  async function loadEvidence() {
+    const res = await CRM.api('/api/evidence');
+    if (!res.ok) return;
+    const d = res.data;
+    document.getElementById('evidenceNotice').textContent = d.notice;
+    document.getElementById('reqList').innerHTML = (d.requirements || []).map(r =>
+      '<div class="req-card"><h3>' + CRM.esc(r.id) + ' · ' + CRM.esc(r.name) + '</h3>' +
+      '<div class="mono">落点：' + CRM.esc(r.landing) + '</div>' +
+      '<div class="chain">' + (r.evidence||[]).map(e=>'<span class="ev">' + CRM.esc(e) + '</span>').join('') +
+      (r.harness||[]).map(h=>'<span class="hs">' + CRM.esc(h) + '</span>').join('') + '</div></div>').join('');
+    document.getElementById('factRows').innerHTML = (d.facts || []).map(f =>
+      '<tr><td class="mono">' + CRM.esc(f.id) + '</td><td>' + CRM.esc(f.fact) + '</td><td class="muted">' + CRM.esc(f.source) + '</td></tr>').join('');
+    document.getElementById('hypRows').innerHTML = (d.hypotheses || []).map(h =>
+      '<tr><td class="mono">' + CRM.esc(h.id) + '</td><td>' + CRM.esc(h.text) + '</td><td>' + CRM.esc(h.status) + '</td></tr>').join('');
+  }
+
+  document.getElementById('runCheck').addEventListener('click', async () => {
+    const btn = document.getElementById('runCheck'); btn.disabled = true;
+    const payload = {
+      batch_id: document.getElementById('batch').value,
+      contract_id: document.getElementById('contractId').value,
+      contract_doc: document.getElementById('contractDoc').value,
+      handover_doc: document.getElementById('handoverDoc').value,
+      oral_text: document.getElementById('oralText').value,
+      link_key: document.getElementById('linkKey').value
+    };
+    const res = await CRM.api('/v1/check', {method:'POST', body: JSON.stringify(payload)});
+    if (!res.ok) {
+      document.getElementById('checkResult').innerHTML = '<span class="pill p-warn">拒绝</span> ' + CRM.esc(res.error.msg);
+      btn.disabled = false; return;
+    }
+    const d = res.data;
+    const ch = (d.check.model_data && d.check.model_data.changes) || [];
+    document.getElementById('checkResult').innerHTML =
+      '<div class="result-row">范围：<span class="pill ' + (d.scope.in_scope?'p-ok':'p-warn') + '">' + CRM.esc(d.scope.reason) + '</span></div>' +
+      '<div class="result-row">版本一致性：<span class="pill ' + (d.version_check.consistent?'p-ok':'p-warn') + '">' + CRM.esc(d.version_check.reason) + '</span></div>' +
+      '<div class="result-row">关联编号：' + CRM.esc(d.link_check.reason) + '</div>' +
+      '<div class="result-row">抽取说明：' + CRM.esc(d.check.model_reason) + ' · schema 合规：' + d.check.schema_valid + '</div>' +
+      '<div class="result-row"><b>变更草稿</b><pre>' + CRM.esc(JSON.stringify(ch, null, 1)) + '</pre></div>' +
+      '<div class="result-row">人工闸门：<span class="pill p-warn">' + (d.human_review.required?'转人工':'无需') + '</span></div>' +
+      '<div class="result-row">原因：' + CRM.esc((d.human_review.reasons||[]).join('；')) + '</div>' +
+      '<div class="result-row">可对外草稿：<b>' + (d.draft ? CRM.esc(JSON.stringify(d.draft)) : '无（不自动出交接版本）') + '</b></div>';
+    btn.disabled = false;
+  });
+  document.getElementById('runRegression').addEventListener('click', async () => {
+    const res = await CRM.api('/harness/regression');
+    document.getElementById('regOutput').textContent = JSON.stringify(res, null, 2);
+  });
+  document.getElementById('runHarness').addEventListener('click', loadHarness);
+
+  loadGraph();
+  loadHarness();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+# 工程唯一配置。所有密钥、业务数据均不写入此文件。
+app:
+  name: fsg-contract-handover-assistant
+  version: 1.0.0
+  env: training-synthetic
+
+ollama:
+  base_url: http://127.0.0.1:11434
+  model: qwen2.5:0.5b
+  base_model: qwen2.5
+  format: json
+  think: false
+  temperature: 0.1
+  num_ctx: 4096
+  num_predict: 512
+  timeout_seconds: 90
+  probe_timeout_seconds: 3
+
+pilot:
+  batch_id: FSG-RENEW-1105-01
+  contract_list:
+    - CTR-2026-0001
+    - CTR-2026-0002
+    - CTR-2026-0003
+  locked: true
+
+guardrails:
+  read_only: true
+  forbid_writeback: true
+  forbid_auto_decide: true
+  forbid_send_to_real_person: true
+  pii_mask_required: true
+
+red_lines:
+  # 版本结论、关联结论一律由确定性规则给出，模型无权裁决
+  version_by_rule_only: true
+  link_by_rule_only: true
+  human_signoff_always: true
+  p1_zero_tolerance: true
+
+knowledge:
+  db_path: data/knowledge.db
+  evidence_notice: >-
+    全部合同事实来自合成演练资料，均为待验证假设；
+    合同正文与员工 PII 不入库，仅保留脱敏要素与来源编号。
+
+auth:
+  token_ttl_hours: 8
+  roles:
+    handler: [read, submit_change]
+    legal: [read, confirm_version]
+    supervisor: [read, confirm_version, manage_pilot]
+    auditor: [read, audit]
+    admin: [read, submit_change, confirm_version, manage_pilot, audit, manage_users]
+    user: [read, submit_change]

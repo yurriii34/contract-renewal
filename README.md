@@ -1,8 +1,24 @@
-# 合同续签与变更交接核对助手 · fsg-contract
+# 合同续签与变更交接智能体系统 · fsg-contract
 
-FDE 全流程训练项目 · 上海外服集团 · 合同续签与变更交接追溯场景 · **可运行 MVP**。
+FDE 全流程训练项目 · 上海外服集团 · 合同续签与变更交接追溯场景 · **可运行 MVP · 已上线演示**。
 
 > **合成演练声明**：本仓库全部材料基于合成场景访谈，需求均为待验证假设。系统只读核对，**不写回任何单据、不自动决策、不向真人发送安排**；不代表真实授权、业务执行或客户验收。覆盖率与评测通过只表示演练样本已跑通，不等于需求确认或验收通过。
+
+## 在线演示（已上线）
+
+**公开网址**：<https://fsg-contract-agent.app.workbuddy.host/?sharecode=ET7UFZY7ID>
+
+国内可直接打开，手机浏览器同样可用。首次打开是交付索引首页，点「打开 MVP 演示」进入登录页。
+
+| 角色 | 账号 | 口令 | 登录后可见 |
+| --- | --- | --- | --- |
+| 管理员 | `admin` | `Admin@123` | 概览图谱 / 核对 / 知识图谱 / Harness 测试台 / 证据链 / 审计 / 系统状态 |
+| 用户 | `user` | `User@123` | 概览图谱 / 核对 / 知识图谱 / Harness 测试台 / 证据链 |
+| 后台 | `ops` | `Ops@123` | 概览图谱 / 知识图谱 / Harness 测试台 / 证据链 / 审计 / 系统状态（只读，不能提交核对） |
+
+线上已验证：三类角色登录正常、各自知识图谱按角色投影；`user` 访问审计日志与 `ops` 提交核对均返回 403；默认样本触发人工闸门、`draft=None`；30 项 Harness 评测全通过、P1 违规 0。
+
+> 演练环境会话与审计保存在服务进程内，重启后清空；口令明文仅供演示，真实系统须接入企业 SSO 与持久化审计库。
 
 ## 案例
 
@@ -27,7 +43,7 @@ FDE 全流程训练项目 · 上海外服集团 · 合同续签与变更交接�
 ```
 jry1105/
 ├── LICENSE                      MIT 协议（覆盖全部文档与代码）
-├── README.md                    本说明
+├── README.md                    本说明（含在线演示网址）
 ├── config.yaml                  工程唯一配置（模型/试点/红线/权限，无密钥）
 ├── requirements.txt             运行依赖
 ├── index.html                   交互演示首页（打开网址即可看完整流程）
@@ -45,7 +61,14 @@ jry1105/
 │   ├── llm/ollama_client.py     唯一模型出口（think:false、失败降级）
 │   ├── agents/                  harness.py 三能力编排+回归 / prompts.py 提示词
 │   ├── human/gate.py            人工确认闸门（模型零审批权）
-│   └── auth/                    deps.py 角色权限与鉴权依赖
+│   └── auth/deps.py             token 角色权限与鉴权依赖
+├── mvp-agent/                   【精进版 · 已上线】可独立部署的完整工程
+│   ├── templates/               交付索引 / 登录 / 工作台 / 现状流程图
+│   ├── static/                  app.css / common.js / graph.js（知识图谱）
+│   ├── app/api/routes.py        新增 /api/login /api/graph /api/harness/cases /api/evidence
+│   ├── app/knowledge/graph_view.py  角色知识图谱投影
+│   ├── start.py                 单端口入口（读取 PORT，绑定 0.0.0.0）
+│   └── README.md                精进版运行与账号说明
 ├── tests/verify_stage{1,2,3,4}.py  四阶段验证脚本（66 条断言全绿）
 ├── scripts/
 │   ├── init_knowledge.py        离线初始化只读知识库（唯一写入处）
@@ -55,7 +78,8 @@ jry1105/
     ├── 技术方案.md               架构、数据、权限、红线、评测、局限
     ├── 提示词.md                  ROCF 框架、小模型适配、版本回归
     ├── 架构图.md                 分层架构、6 个人工判断点、接口契约
-    └── 系统运行教程.md            安装→初始化→启动→验证→排错
+    ├── 系统运行教程.md            安装→初始化→启动→验证→排错
+    └── 在线部署说明.md            上线网址/账号/验证/复现步骤
 ```
 
 ## 证据编号
@@ -81,6 +105,17 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 打开 http://127.0.0.1:8000/ 看交互工作台；http://127.0.0.1:8000/docs 看接口文档。
 
+精进版（含登录与角色图谱）独立运行：
+
+```bash
+cd mvp-agent
+python -m pip install -r requirements.txt
+python scripts/init_knowledge.py
+python start.py            # 默认 8000，部署沙箱注入 PORT
+```
+
+浏览器打开 http://127.0.0.1:8000/ 进入交付索引首页。
+
 ## 验证（66 条断言）
 
 ```bash
@@ -93,6 +128,8 @@ python scripts/demo_e2e.py      # 端到端：真实模型调用
 
 实测结果：四阶段 66 条断言全绿；回归评测 5/5 通过、P1 零违规；端到端演示中模型输出解析成功、schema 合规 True、版本不一致检出 True、人工闸门 required=True、可对外草稿 None。
 
+精进版新增 30 项 Harness 评测（H01~H30），覆盖范围、版本、关联、Schema、闸门、红线与安全；线上结果 30/30 通过、P1 违规 0，可通过 `/api/harness/cases` 或工作台「Harness 测试台」查看。
+
 ## 接口
 
 | 方法 | 路径 | 作用 |
@@ -104,7 +141,19 @@ python scripts/demo_e2e.py      # 端到端：真实模型调用
 | GET | `/harness/regression` | 固定样本回归评测 |
 | POST | `/v1/check` | 一次完整核对 |
 
-统一响应 `{"ok": bool, "data": ..., "error": {"code", "msg"}}`；写回/自动决策/向真人发安排的请求路由层直接 403。演练 token 见 `app/auth/deps.py`。
+精进版新增接口：
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| POST | `/api/login` | 账号口令登录 |
+| POST | `/api/logout` | 注销会话 |
+| GET | `/api/me` | 当前身份 |
+| GET | `/api/graph` | 按角色投影的知识图谱 |
+| GET | `/api/harness/cases` | 30 项 Harness 评测明细 |
+| GET | `/api/evidence` | fNN 证据 ↔ REQ-1~6 追溯矩阵 |
+| GET | `/api/audit/logs` | 审计轨迹（需 audit 权限） |
+
+统一响应 `{"ok": bool, "data": ..., "error": {"code", "msg"}}`；写回/自动决策/向真人发安排的请求路由层直接 403；角色越权返回 403。演练账号见 `mvp-agent/app/auth/deps.py`。
 
 ## 试点边界（不可越线）
 
@@ -116,6 +165,8 @@ python scripts/demo_e2e.py      # 端到端：真实模型调用
 ## 复现与评测
 
 `init_knowledge.py` 可重复运行重建知识库；`verify_stage*.py` 无需外部服务（stage4 需 API）；`demo_e2e.py` 需本地模型在线。全部脚本仅依赖标准库 + FastAPI 生态，不接业务写接口。
+
+线上版本离线时启用确定性降级抽取（`fallback_extract`），只生成草稿、版本与关联仍由规则判定、人工闸门照常触发，保证公开演示链路可跑通。
 
 ## 协议
 
