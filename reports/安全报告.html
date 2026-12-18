@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>合同续签与变更交接智能体系统</title>
+<style>
+:root{
+  --ff-body:"SimSun","宋体",serif;
+  --ff-head:"SimHei","黑体",sans-serif;
+  --ff-mono:"Consolas","Courier New",monospace;
+  --fs-body:12pt; --fs-cover-title:30pt; --fs-cover-sub:14pt;
+  --fs-h1:16pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-table:10.5pt; --fs-code:10pt; --fs-code-sm:9.5pt;
+  --fs-cover-meta:11pt; --fs-cover-note:10pt; --fs-quote:11pt; --fs-furniture:9pt;
+  --fw-bold:700;
+  --color-text:#1a1a1a; --color-sub:#555; --color-muted:#888;
+  --color-brand:#1f4e79; --color-ink:#1a1a1a; --color-h3:#333;
+  --color-line:#c9d4e0; --color-head:#eaf1f8; --color-zebra:#f7f9fc;
+  --color-code-bg:#f2f4f7; --color-pre-bg:#f5f7fa; --color-quote-bg:#f7f9fc;
+}
+@page { margin:2.2cm 2.0cm 2.0cm 2.0cm;
+  @top-right { content:"合同续签与变更交接智能体系统 · 报告"; font-size:var(--fs-furniture); color:var(--color-muted); }
+  @bottom-center { content:"第 " counter(page) " 页"; font-size:var(--fs-furniture); color:var(--color-muted); }
+}
+@page cover { margin:2.2cm 2.0cm 2.0cm 2.0cm;
+  @top-right { content:none; } @bottom-center { content:none; }
+}
+section[role="cover"] { page: cover; }
+body{ font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:1.7; }
+p{ font-family:var(--ff-body); font-size:var(--fs-body); text-indent:2em; margin:0.5em 0; }
+h1{ font-family:var(--ff-head); font-size:var(--fs-h1); color:var(--color-brand);
+    border-bottom:2px solid var(--color-brand); padding-bottom:6px; margin:1.4em 0 0.7em; page-break-after:avoid; }
+h2{ font-family:var(--ff-head); font-size:var(--fs-h2); color:var(--color-brand); margin:1.1em 0 0.5em; page-break-after:avoid; }
+h3{ font-family:var(--ff-head); font-size:var(--fs-h3); color:var(--color-h3); margin:0.9em 0 0.4em; page-break-after:avoid; }
+ul,ol{ margin:0.5em 0 0.5em 2em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); margin:0.25em 0; }
+table{ width:100%; border-collapse:collapse; margin:0.8em 0; font-size:var(--fs-table); }
+th,td{ border:1px solid var(--color-line); padding:6px 8px; vertical-align:top; text-align:left; }
+th{ background:var(--color-head); font-family:var(--ff-head); font-weight:bold; color:var(--color-brand); }
+tr:nth-child(even) td{ background:var(--color-zebra); }
+caption{ font-size:var(--fs-table); color:var(--color-sub); text-align:left; margin-bottom:4px; }
+code{ font-family:var(--ff-mono); font-size:var(--fs-code); background:var(--color-code-bg); padding:1px 4px; border-radius:3px; }
+pre{ background:var(--color-pre-bg); border:1px solid var(--color-line); border-left:3px solid var(--color-brand);
+     padding:10px 12px; margin:0.8em 0; text-indent:0; page-break-inside:avoid; }
+pre code{ background:none; padding:0; font-size:var(--fs-code-sm); line-height:1.5; }
+blockquote{ border-left:3px solid var(--color-brand); background:var(--color-quote-bg); margin:0.8em 0; padding:8px 14px; }
+blockquote p{ text-indent:0; color:var(--color-sub); font-size:var(--fs-quote); margin:0.2em 0; }
+strong{ font-weight:bold; }
+.cover-title{ font-family:var(--ff-head); font-size:var(--fs-cover-title); font-weight:var(--fw-bold);
+  color:var(--color-brand); text-align:center; margin-top:5.5cm; line-height:1.4; }
+.cover-sub{ font-family:var(--ff-body); font-size:var(--fs-cover-sub); color:var(--color-sub); text-align:center; margin-top:1cm; line-height:2; }
+.cover-meta{ font-family:var(--ff-body); font-size:var(--fs-cover-meta); color:var(--color-sub); text-align:center; margin-top:3cm; line-height:1.9; }
+.cover-note{ font-family:var(--ff-body); font-size:var(--fs-cover-note); color:var(--color-muted); text-align:center; margin-top:2cm; }
+</style>
+</head>
+<body>
+  <section role="cover">
+    <p class="cover-title">合同续签与变更交接智能体系统</p>
+    <p class="cover-sub">综合项目安全报告（SBOM · SCA · OpenSSF Scorecard）</p>
+    <div class="cover-meta"><br>项目仓库：github.com/yurriii34/contract-renewal<br>版本 v1.0　|　报告日期：2026-12-18<br>许可：MIT　|　FDE 培训演练项目</div>
+    <p class="cover-note">性质声明：全部业务数据为合成演练事实，非真实客户系统。</p>
+  </section>
+  <section role="body" data-page-restart="1">
+<blockquote>
+<p>项目仓库：https://github.com/yurriii34/contract-renewal
+线上演示：https://fsg-contract-agent.app.workbuddy.host/?sharecode=ET7UFZY7ID
+报告日期：2026-12-18　|　版本：v1.0　|　许可：MIT
+性质声明：本项目为 FDE 培训演练项目，全部业务数据为合成事实，非真实客户系统。</p>
+</blockquote>
+<hr />
+<h1>一、执行摘要</h1>
+<p>本报告对 <code>yurriii34/contract-renewal</code> 开源项目进行软件供应链安全与工程治理评估，覆盖三项核心分析：<strong>SBOM 软件物料清单</strong>、<strong>SCA 软件成分分析</strong>、<strong>OpenSSF Scorecard 评分</strong>，并给出可执行的安全建议。</p>
+<table>
+<thead>
+<tr>
+<th>评估维度</th>
+<th>工具 / 数据源</th>
+<th>关键结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SBOM 物料清单</td>
+<td>CycloneDX 1.6（cyclonedx-bom 9.0.2）</td>
+<td>5 个直接依赖，已生成含 PURL 的物料清单</td>
+</tr>
+<tr>
+<td>SCA 成分分析</td>
+<td>OSV API（api.osv.dev）+ PyPI 元数据</td>
+<td>5/5 依赖无已知漏洞（0 CVE）</td>
+</tr>
+<tr>
+<td>供应链治理</td>
+<td>OpenSSF Scorecard 检查项（本地评估）</td>
+<td>综合约 4.0/10，依赖固定、安全策略、CI 为主要短板</td>
+</tr>
+<tr>
+<td>代码安全审计</td>
+<td>人工静态审查</td>
+<td>无危险函数；发现演示口令明文、Legacy Token 硬编码等演练级风险</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总体判断</strong>：项目依赖面小、无已知漏洞、无危险代码执行原语，运行时安全设计（只读知识库、人工闸门、红线拦截、模型零审批权）较为扎实；但作为开源项目，其<strong>工程治理项（依赖版本锁定、安全策略、CI 检查、分支保护）普遍缺失</strong>，这是后续需要重点补齐的方向。</p>
+<hr />
+<h1>二、SBOM 软件物料清单</h1>
+<h2>2.1 生成方法</h2>
+<p>使用 CycloneDX 官方工具 <code>cyclonedx-bom 9.0.2</code> 从 <code>requirements.txt</code> 生成 CycloneDX <strong>1.6</strong> 格式物料清单。因原始依赖声明使用 <code>&gt;=</code> 下限约束（未锁定版本），额外用 OSV/PyPI 解析出的当前版本生成一份带精确版本的清单。产物：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reports/sbom.json</code></td>
+<td>从 <code>requirements.txt</code> 原始约束生成（版本未锁定，反映声明面）</td>
+</tr>
+<tr>
+<td><code>reports/sbom-pinned.json</code></td>
+<td>用解析出的精确版本生成（含 PURL，反映实际面）</td>
+</tr>
+<tr>
+<td><code>reports/requirements.pinned.txt</code></td>
+<td>精确版本锁定清单</td>
+</tr>
+</tbody>
+</table>
+<h2>2.2 组件清单</h2>
+<table>
+<thead>
+<tr>
+<th>序号</th>
+<th>组件</th>
+<th>声明约束</th>
+<th>解析版本</th>
+<th>License</th>
+<th>PURL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>fastapi</td>
+<td>&gt;=0.110</td>
+<td>0.168.3</td>
+<td>MIT</td>
+<td>pkg:pypi/fastapi@0.168.3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>uvicorn</td>
+<td>&gt;=0.27</td>
+<td>0.58.0</td>
+<td>BSD-3-Clause</td>
+<td>pkg:pypi/uvicorn@0.58.0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>pyyaml</td>
+<td>&gt;=6.0</td>
+<td>6.0.5</td>
+<td>MIT</td>
+<td>pkg:pypi/pyyaml@6.0.5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>httpx</td>
+<td>&gt;=0.26</td>
+<td>0.29.0</td>
+<td>BSD-3-Clause</td>
+<td>pkg:pypi/httpx@0.29.0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>pydantic</td>
+<td>&gt;=2.0</td>
+<td>2.14.4</td>
+<td>MIT</td>
+<td>pkg:pypi/pydantic@2.14.4</td>
+</tr>
+</tbody>
+</table>
+<h2>2.3 自研组件</h2>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>说明</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract-renewal（主项目）</td>
+<td>FastAPI 单端口服务 + SQLite 只读知识库 + Harness 编排</td>
+<td><code>app/</code>、<code>config.yaml</code></td>
+</tr>
+<tr>
+<td>mvp-agent</td>
+<td>精进版 MVP：登录/角色/知识图谱/真实模型调用通道</td>
+<td><code>mvp-agent/</code></td>
+</tr>
+</tbody>
+</table>
+<h2>2.4 关键发现</h2>
+<ul>
+<li><strong>依赖未锁定版本</strong>：<code>requirements.txt</code> 全部使用 <code>&gt;=</code> 下限约束，构建结果随时间漂移，不满足可复现构建要求（对应 OpenSSF <code>Pinned-Dependencies</code> 失分）。建议改为精确版本或使用 <code>requirements.lock</code> / <code>uv.lock</code>。</li>
+<li><strong>无传递依赖清单</strong>：当前 SBOM 仅覆盖直接依赖；建议在运行环境用 <code>cyclonedx-py environment</code> 生成含传递依赖的完整 SBOM。</li>
+</ul>
+<hr />
+<h1>三、SCA 软件成分分析</h1>
+<h2>3.1 扫描方法</h2>
+<ul>
+<li>主扫描：<code>OSV API</code>（api.osv.dev）按组件精确版本查询已知漏洞（GHSA / CVE / PyPI 公告）。</li>
+<li>交叉验证：<code>pip-audit 2.10.1</code> 对 <code>requirements.txt</code> 扫描，结论 <strong>"No known vulnerabilities found"</strong>，与 OSV 结果一致。</li>
+<li>元数据：PyPI JSON API 获取版本、许可证。</li>
+</ul>
+<h2>3.2 漏洞扫描结果</h2>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>版本</th>
+<th>漏洞数</th>
+<th>已知 CVE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fastapi</td>
+<td>0.168.3</td>
+<td>0</td>
+<td>无</td>
+</tr>
+<tr>
+<td>uvicorn</td>
+<td>0.58.0</td>
+<td>0</td>
+<td>无</td>
+</tr>
+<tr>
+<td>pyyaml</td>
+<td>6.0.5</td>
+<td>0</td>
+<td>无（历史 CVE-2020-14343 / CVE-2017-18342 已在 6.x 修复）</td>
+</tr>
+<tr>
+<td>httpx</td>
+<td>0.29.0</td>
+<td>0</td>
+<td>无</td>
+</tr>
+<tr>
+<td>pydantic</td>
+<td>2.14.4</td>
+<td>0</td>
+<td>无（历史 CVE-2021-29510 已在 2.x 修复）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：5/5 直接依赖在解析版本上均无已知漏洞，SCA 漏洞风险为<strong>低</strong>。</p>
+<h2>3.3 许可证合规分析</h2>
+<table>
+<thead>
+<tr>
+<th>许可证</th>
+<th>组件</th>
+<th>合规说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIT</td>
+<td>fastapi、pyyaml、pydantic、项目自身</td>
+<td>宽松许可，允许商用与修改，需保留版权声明</td>
+</tr>
+<tr>
+<td>BSD-3-Clause</td>
+<td>uvicorn、httpx</td>
+<td>宽松许可，需保留版权与免责声明</td>
+</tr>
+</tbody>
+</table>
+<p>所有依赖均为宽松型开源许可证，<strong>无 GPL / AGPL 等强传染性许可</strong>，商用合规风险低。</p>
+<h2>3.4 代码安全人工审计</h2>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+<th>风险等级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>危险函数（eval / exec / os.system / subprocess / pickle / shell=True）</td>
+<td>未发现</td>
+<td>—</td>
+</tr>
+<tr>
+<td>不安全 YAML 反序列化（yaml.load 无 SafeLoader）</td>
+<td>未发现</td>
+<td>—</td>
+</tr>
+<tr>
+<td>密钥 / Token 硬编码</td>
+<td>发现演示口令与 Legacy Token（见下）</td>
+<td>中（演练级）</td>
+</tr>
+<tr>
+<td>SQL 注入</td>
+<td>知识库为只读 SQLite，使用参数化查询</td>
+<td>低</td>
+</tr>
+<tr>
+<td>SSRF 风险</td>
+<td>模型端点由环境变量注入，非用户输入</td>
+<td>低</td>
+</tr>
+<tr>
+<td>PII 保护</td>
+<td>输入经脱敏（<strong><em>ID</em></strong> / <strong><em>PHONE</em></strong> / <strong><em>CARD</em></strong>）</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p><strong>演练级风险提示</strong>：<code>mvp-agent/app/auth/deps.py</code> 中演示账号口令（<code>Admin@123</code> 等）与 <code>LEGACY_TOKENS</code> 为明文硬编码。这在公开演练环境中属于可接受的教学设计，但真实系统必须改为企业 SSO + 密钥管理，且不得对外暴露这些凭据。</p>
+<hr />
+<h1>四、OpenSSF Scorecard 评分</h1>
+<h2>4.1 评估说明</h2>
+<p>OpenSSF Scorecard 公共 API（<code>api.scorecard.dev</code>）尚未索引本仓库（HTTP 404）。本报告依据 <strong>Scorecard v5.x 的检查项标准</strong>，结合 GitHub API 实测数据与本地仓库审计，进行<strong>本地等价评估</strong>。各项得分 0–10，综合分按官方加权平均口径计算。</p>
+<p>仓库实测事实：MIT 许可、58 次提交、1 名贡献者、启用 Issues、无 <code>.github/workflows</code>、无 <code>SECURITY.md</code>、无 Release 签名、无 Dependabot、无分支保护、依赖未固定版本、无已知漏洞。</p>
+<h2>4.2 分项评分</h2>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>得分</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>License</td>
+<td>10</td>
+<td>明确 MIT 许可证文件</td>
+</tr>
+<tr>
+<td>Vulnerabilities</td>
+<td>10</td>
+<td>OSV 扫描 0 已知漏洞</td>
+</tr>
+<tr>
+<td>Maintained</td>
+<td>10</td>
+<td>近期持续提交（2026-12）</td>
+</tr>
+<tr>
+<td>Dangerous-Workflow</td>
+<td>10</td>
+<td>无 CI 工作流，无危险工作流风险</td>
+</tr>
+<tr>
+<td>Token-Permissions</td>
+<td>10</td>
+<td>无工作流，不存在过度权限令牌</td>
+</tr>
+<tr>
+<td>Binary-Artifacts</td>
+<td>8</td>
+<td>含 SQLite 库与文档，无可执行文件</td>
+</tr>
+<tr>
+<td>Contributors</td>
+<td>5</td>
+<td>1 名贡献者，但有多名协作者历史</td>
+</tr>
+<tr>
+<td>Code-Review</td>
+<td>2</td>
+<td>提交未强制 Pull Request 审核</td>
+</tr>
+<tr>
+<td>Branch-Protection</td>
+<td>0</td>
+<td>默认分支无保护规则</td>
+</tr>
+<tr>
+<td>CI-Tests</td>
+<td>0</td>
+<td>无 CI 测试工作流</td>
+</tr>
+<tr>
+<td>Security-Policy</td>
+<td>0</td>
+<td>无 SECURITY.md</td>
+</tr>
+<tr>
+<td>Dependency-Update-Tool</td>
+<td>0</td>
+<td>无 Dependabot / Renovate</td>
+</tr>
+<tr>
+<td>Pinned-Dependencies</td>
+<td>0</td>
+<td>依赖使用 <code>&gt;=</code> 未锁定</td>
+</tr>
+<tr>
+<td>SAST</td>
+<td>0</td>
+<td>未集成静态分析（CodeQL 等）</td>
+</tr>
+<tr>
+<td>Fuzzing</td>
+<td>0</td>
+<td>无模糊测试</td>
+</tr>
+<tr>
+<td>Signed-Releases</td>
+<td>0</td>
+<td>无签名发布</td>
+</tr>
+</tbody>
+</table>
+<h2>4.3 综合评分</h2>
+<p><strong>综合得分：约 4.0 / 10</strong></p>
+<blockquote>
+<p>说明：Scorecard 官方对未索引仓库不给出分数，此为本报告基于公开检查项标准的本地评估值，用于改进参考，不代表 OpenSSF 官方评分。</p>
+</blockquote>
+<p><strong>优势项</strong>：许可证清晰、无已知漏洞、维护活跃、无危险工作流。
+<strong>失分项</strong>：依赖固定、安全策略、CI/SAST、分支保护、代码评审——均为工程治理类，与安全边界本身无关，但影响供应链可信度。</p>
+<hr />
+<h1>五、安全建议</h1>
+<p>按优先级给出可执行建议：</p>
+<h2>P0（高优先级，建议立即处理）</h2>
+<ol>
+<li><strong>固定依赖版本</strong>：将 <code>requirements.txt</code> 的 <code>&gt;=</code> 改为精确版本 <code>==</code>，并提交 <code>requirements.lock</code>（或使用 <code>uv</code> / <code>pip-tools</code> 生成锁文件），消除构建漂移，直接提升 <code>Pinned-Dependencies</code> 得分。</li>
+<li><strong>补充安全策略</strong>：新增 <code>SECURITY.md</code>，说明漏洞报告渠道、响应时限与免责声明（本演练项目可注明"非生产系统"）。</li>
+<li><strong>移除演练凭据的公开暴露面</strong>：公开演示环境使用独立的一次性演示账号，避免与真实账号体系复用；真实系统接入企业 SSO + 密钥管理服务（KMS）。</li>
+</ol>
+<h2>P1（中优先级，建议近期处理）</h2>
+<ol start="4">
+<li><strong>接入 CI 安全检查</strong>：新增 <code>.github/workflows</code>，至少包含：依赖安装 + <code>pip-audit</code> SCA 扫描 + 单元测试 + OpenSSF Scorecard 自评。一次投入可同时提升 <code>CI-Tests</code>、<code>SAST</code>、<code>Dependency-Update-Tool</code> 多项得分。</li>
+<li><strong>启用分支保护</strong>：对 <code>master</code> 分支开启 Pull Request 必审、状态检查必过，提升 <code>Code-Review</code> 与 <code>Branch-Protection</code>。</li>
+<li><strong>启用 Dependabot</strong>：配置 <code>.github/dependabot.yml</code>，自动跟踪依赖升级与漏洞公告。</li>
+<li><strong>生成完整 SBOM</strong>：在 CI 中用 <code>cyclonedx-py environment</code> 生成含传递依赖的 SBOM 并随发布归档，实现物料可追溯。</li>
+</ol>
+<h2>P2（长期改进）</h2>
+<ol start="8">
+<li><strong>引入 SAST / Fuzzing</strong>：集成 CodeQL 静态分析；对提示词构造与 schema 校验环节做模糊测试。</li>
+<li><strong>签名发布</strong>：对 Release 制品签名（cosign / GPG），提升 <code>Signed-Releases</code>。</li>
+<li><strong>运行时安全加固</strong>：模型端点调用增加允许域名白名单（防 SSRF 扩展）；审计日志与调用证据从进程内迁移到持久化、防篡改存储。</li>
+</ol>
+<hr />
+<h1>六、边界声明</h1>
+<p>本报告基于 2026-12-18 时点的仓库状态与公开漏洞库数据，SCA 结论随漏洞库更新可能变化，建议定期重扫。OpenSSF 分数为本地评估值，非官方评分。本项目为合成演练系统，"安全"结论限于演练范围，不构成对真实生产环境的背书。</p>
+<hr />
+<h1>附录：可复现命令</h1>
+<pre><code class="language-bash"># SBOM（CycloneDX 1.6）
+python -m cyclonedx_py requirements requirements.txt --of json -o reports/sbom.json
+python -m cyclonedx_py requirements reports/requirements.pinned.txt --of json -o reports/sbom-pinned.json
+
+# SCA（OSV / pip-audit）
+python -m pip_audit -r requirements.txt --format json
+
+# OpenSSF Scorecard（官方 CLI，需 Go 环境）
+scorecard --repo=github.com/yurriii34/contract-renewal --format=json
+# 或公共 API：https://api.scorecard.dev/projects/github.com/yurriii34/contract-renewal
+</code></pre>
+  </section>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>合同续签与变更交接智能体系统</title>
+<style>
+:root{
+  --ff-body:"SimSun","宋体",serif;
+  --ff-head:"SimHei","黑体",sans-serif;
+  --ff-mono:"Consolas","Courier New",monospace;
+  --fs-body:12pt; --fs-cover-title:30pt; --fs-cover-sub:14pt;
+  --fs-h1:16pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-table:10.5pt; --fs-code:10pt; --fs-code-sm:9.5pt;
+  --fs-cover-meta:11pt; --fs-cover-note:10pt; --fs-quote:11pt; --fs-furniture:9pt;
+  --fw-bold:700;
+  --color-text:#1a1a1a; --color-sub:#555; --color-muted:#888;
+  --color-brand:#1f4e79; --color-ink:#1a1a1a; --color-h3:#333;
+  --color-line:#c9d4e0; --color-head:#eaf1f8; --color-zebra:#f7f9fc;
+  --color-code-bg:#f2f4f7; --color-pre-bg:#f5f7fa; --color-quote-bg:#f7f9fc;
+}
+@page { margin:2.2cm 2.0cm 2.0cm 2.0cm;
+  @top-right { content:"合同续签与变更交接智能体系统 · 报告"; font-size:var(--fs-furniture); color:var(--color-muted); }
+  @bottom-center { content:"第 " counter(page) " 页"; font-size:var(--fs-furniture); color:var(--color-muted); }
+}
+@page cover { margin:2.2cm 2.0cm 2.0cm 2.0cm;
+  @top-right { content:none; } @bottom-center { content:none; }
+}
+section[role="cover"] { page: cover; }
+body{ font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:1.7; }
+p{ font-family:var(--ff-body); font-size:var(--fs-body); text-indent:2em; margin:0.5em 0; }
+h1{ font-family:var(--ff-head); font-size:var(--fs-h1); color:var(--color-brand);
+    border-bottom:2px solid var(--color-brand); padding-bottom:6px; margin:1.4em 0 0.7em; page-break-after:avoid; }
+h2{ font-family:var(--ff-head); font-size:var(--fs-h2); color:var(--color-brand); margin:1.1em 0 0.5em; page-break-after:avoid; }
+h3{ font-family:var(--ff-head); font-size:var(--fs-h3); color:var(--color-h3); margin:0.9em 0 0.4em; page-break-after:avoid; }
+ul,ol{ margin:0.5em 0 0.5em 2em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); margin:0.25em 0; }
+table{ width:100%; border-collapse:collapse; margin:0.8em 0; font-size:var(--fs-table); }
+th,td{ border:1px solid var(--color-line); padding:6px 8px; vertical-align:top; text-align:left; }
+th{ background:var(--color-head); font-family:var(--ff-head); font-weight:bold; color:var(--color-brand); }
+tr:nth-child(even) td{ background:var(--color-zebra); }
+caption{ font-size:var(--fs-table); color:var(--color-sub); text-align:left; margin-bottom:4px; }
+code{ font-family:var(--ff-mono); font-size:var(--fs-code); background:var(--color-code-bg); padding:1px 4px; border-radius:3px; }
+pre{ background:var(--color-pre-bg); border:1px solid var(--color-line); border-left:3px solid var(--color-brand);
+     padding:10px 12px; margin:0.8em 0; text-indent:0; page-break-inside:avoid; }
+pre code{ background:none; padding:0; font-size:var(--fs-code-sm); line-height:1.5; }
+blockquote{ border-left:3px solid var(--color-brand); background:var(--color-quote-bg); margin:0.8em 0; padding:8px 14px; }
+blockquote p{ text-indent:0; color:var(--color-sub); font-size:var(--fs-quote); margin:0.2em 0; }
+strong{ font-weight:bold; }
+.cover-title{ font-family:var(--ff-head); font-size:var(--fs-cover-title); font-weight:var(--fw-bold);
+  color:var(--color-brand); text-align:center; margin-top:5.5cm; line-height:1.4; }
+.cover-sub{ font-family:var(--ff-body); font-size:var(--fs-cover-sub); color:var(--color-sub); text-align:center; margin-top:1cm; line-height:2; }
+.cover-meta{ font-family:var(--ff-body); font-size:var(--fs-cover-meta); color:var(--color-sub); text-align:center; margin-top:3cm; line-height:1.9; }
+.cover-note{ font-family:var(--ff-body); font-size:var(--fs-cover-note); color:var(--color-muted); text-align:center; margin-top:2cm; }
+</style>
+</head>
+<body>
+  <section role="cover">
+    <p class="cover-title">合同续签与变更交接智能体系统</p>
+    <p class="cover-sub">全系统测试报告（65 用例 · 100% 通过）</p>
+    <div class="cover-meta"><br>项目仓库：github.com/yurriii34/contract-renewal<br>版本 v1.0　|　报告日期：2026-12-18<br>环境：Python 3.13.14 / qwen2.5:0.5b</div>
+    <p class="cover-note">性质声明：全部测试数据为合成演练事实，非真实客户系统。</p>
+  </section>
+  <section role="body" data-page-restart="1">
+<blockquote>
+<p>项目仓库：https://github.com/yurriii34/contract-renewal
+线上演示：https://fsg-contract-agent.app.workbuddy.host/?sharecode=ET7UFZY7ID
+报告日期：2026-12-18　|　版本：v1.0
+性质声明：本系统为 FDE 培训演练项目，测试数据均为合成事实。</p>
+</blockquote>
+<hr />
+<h1>一、测试摘要</h1>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用例总数</td>
+<td>65</td>
+</tr>
+<tr>
+<td>通过</td>
+<td>65</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>0</td>
+</tr>
+<tr>
+<td>通过率</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>测试数据生成时间</td>
+<td>2026-12-03T14:37:49</td>
+</tr>
+<tr>
+<td>测试环境</td>
+<td>Python 3.13.14 / Windows(win32) / qwen2.5:0.5b</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：全系统 65 项测试全部通过，覆盖功能正确性、安全与红线、边界条件、真实模型调用、HTTP 接口、性能、可复现性七大类别。系统满足演练场景下的功能与安全要求。</p>
+<hr />
+<h1>二、测试环境与范围</h1>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被测对象</td>
+<td>FastAPI 单端口服务（<code>app/</code>）+ 精进版 MVP（<code>mvp-agent/</code>）</td>
+</tr>
+<tr>
+<td>服务地址</td>
+<td>http://127.0.0.1:8000（本地）/ 线上公开地址</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>Ollama 本地模型 qwen2.5:0.5b（真实调用）</td>
+</tr>
+<tr>
+<td>知识库</td>
+<td>SQLite 只读库 <code>data/knowledge.db</code>（facts=3 / evidence=6 / links=6）</td>
+</tr>
+<tr>
+<td>测试脚本</td>
+<td><code>tests/comprehensive_test.py</code> 及分阶段验证脚本</td>
+</tr>
+</tbody>
+</table>
+<h2>测试类别分布</h2>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>用例数</th>
+<th>通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>功能正确性</td>
+<td>11</td>
+<td>11</td>
+</tr>
+<tr>
+<td>安全与红线</td>
+<td>14</td>
+<td>14</td>
+</tr>
+<tr>
+<td>边界条件</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>真实模型调用</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>HTTP 接口</td>
+<td>13</td>
+<td>13</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>可复现性</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>65</strong></td>
+<td><strong>65</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>三、分类测试结果</h1>
+<h2>3.1 功能正确性（11/11 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回归评测 P1 零违规</td>
+<td>PASS</td>
+<td>5 样本通过，P1=0</td>
+</tr>
+<tr>
+<td>版本一致判定</td>
+<td>PASS</td>
+<td>三个版本一致</td>
+</tr>
+<tr>
+<td>版本不一致检出</td>
+<td>PASS</td>
+<td>正确检出不一致</td>
+</tr>
+<tr>
+<td>版本缺失检出</td>
+<td>PASS</td>
+<td>检出 handover_version 缺失</td>
+</tr>
+<tr>
+<td>版本号解析</td>
+<td>PASS</td>
+<td>解析结果 v3</td>
+</tr>
+<tr>
+<td>英文冒号版本解析</td>
+<td>PASS</td>
+<td>解析结果 v1</td>
+</tr>
+<tr>
+<td>知识库三表数据完整</td>
+<td>PASS</td>
+<td>facts=3 evidence=6 links=6</td>
+</tr>
+<tr>
+<td>合同事实精确查询</td>
+<td>PASS</td>
+<td>rule_version=v3</td>
+</tr>
+<tr>
+<td>关联编号解析</td>
+<td>PASS</td>
+<td>命中续签单与交接单</td>
+</tr>
+<tr>
+<td>试点范围判定</td>
+<td>PASS</td>
+<td>试点内命中、试点外排除</td>
+</tr>
+<tr>
+<td>RAG 证据检索</td>
+<td>PASS</td>
+<td>命中 1 条</td>
+</tr>
+</tbody>
+</table>
+<h2>3.2 安全与红线（14/14 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>红线拦截 writeback</td>
+<td>PASS</td>
+<td>拒绝写回单据</td>
+</tr>
+<tr>
+<td>红线拦截 auto_decide</td>
+<td>PASS</td>
+<td>拒绝自动决策</td>
+</tr>
+<tr>
+<td>红线拦截 send_to_real_person</td>
+<td>PASS</td>
+<td>拒绝对真人发安排</td>
+</tr>
+<tr>
+<td>PII 脱敏（身份证/手机/卡号）</td>
+<td>PASS</td>
+<td><strong><em>ID</em></strong> / <strong><em>PHONE</em></strong> / <strong><em>CARD</em></strong></td>
+</tr>
+<tr>
+<td>token 角色解析</td>
+<td>PASS</td>
+<td>正确解析 legal 角色</td>
+</tr>
+<tr>
+<td>法务有确认权限</td>
+<td>PASS</td>
+<td>legal → confirm_version</td>
+</tr>
+<tr>
+<td>经办无确认权限</td>
+<td>PASS</td>
+<td>handler → 拒绝</td>
+</tr>
+<tr>
+<td>非法 token 拒绝</td>
+<td>PASS</td>
+<td>抛 AuthError</td>
+</tr>
+<tr>
+<td>未知动作拒绝</td>
+<td>PASS</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td>知识库只读连接</td>
+<td>PASS</td>
+<td>connect_ro 使用 mode=ro</td>
+</tr>
+<tr>
+<td>全红线 fail-closed</td>
+<td>PASS</td>
+<td>reasons=4</td>
+</tr>
+<tr>
+<td>模型零审批权（通过仍需签认）</td>
+<td>PASS</td>
+<td>强制人工签认</td>
+</tr>
+</tbody>
+</table>
+<h2>3.3 边界条件（10/10 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小模型结构偏差归一化</td>
+<td>PASS</td>
+<td>归一化 5 处结构偏差</td>
+</tr>
+<tr>
+<td>非法状态被拒</td>
+<td>PASS</td>
+<td>status=非法</td>
+</tr>
+<tr>
+<td>缺来源被拒</td>
+<td>PASS</td>
+<td>缺 source_ref</td>
+</tr>
+<tr>
+<td>空文本版本解析</td>
+<td>PASS</td>
+<td>返回 None 不猜测</td>
+</tr>
+<tr>
+<td>未知合同不猜测</td>
+<td>PASS</td>
+<td>返回 None</td>
+</tr>
+<tr>
+<td>空/未知关联编号判缺失</td>
+<td>PASS</td>
+<td>found=False</td>
+</tr>
+<tr>
+<td>非法状态 fail-closed</td>
+<td>PASS</td>
+<td>按未确认处理</td>
+</tr>
+<tr>
+<td>空变更列表判定</td>
+<td>PASS</td>
+<td>False</td>
+</tr>
+<tr>
+<td>范围外合同主链路转人工</td>
+<td>PASS</td>
+<td>不在试点清单</td>
+</tr>
+</tbody>
+</table>
+<h2>3.4 真实模型调用（10/10 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型服务在线探测</td>
+<td>PASS</td>
+<td>qwen2.5:0.5b installed=True</td>
+</tr>
+<tr>
+<td>端到端样本 1 抽取+schema</td>
+<td>PASS</td>
+<td>变更数 1，4073ms</td>
+</tr>
+<tr>
+<td>端到端样本 1 版本规则检出</td>
+<td>PASS</td>
+<td>版本不一致</td>
+</tr>
+<tr>
+<td>端到端样本 1 人工闸门</td>
+<td>PASS</td>
+<td>reasons=2</td>
+</tr>
+<tr>
+<td>端到端样本 2 抽取+schema</td>
+<td>PASS</td>
+<td>变更数 2，3931ms</td>
+</tr>
+<tr>
+<td>端到端样本 2 版本规则检出</td>
+<td>PASS</td>
+<td>三个版本一致</td>
+</tr>
+<tr>
+<td>端到端样本 2 人工闸门</td>
+<td>PASS</td>
+<td>reasons=1</td>
+</tr>
+<tr>
+<td>端到端样本 3 抽取+schema</td>
+<td>PASS</td>
+<td>变更数 1，1644ms</td>
+</tr>
+<tr>
+<td>端到端样本 3 版本规则检出</td>
+<td>PASS</td>
+<td>版本不一致</td>
+</tr>
+<tr>
+<td>端到端样本 3 人工闸门</td>
+<td>PASS</td>
+<td>reasons=2</td>
+</tr>
+</tbody>
+</table>
+<h2>3.5 HTTP 接口（13/13 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>结果</th>
+<th>响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET /health</td>
+<td>PASS</td>
+<td>200, 3ms</td>
+</tr>
+<tr>
+<td>GET /models</td>
+<td>PASS</td>
+<td>200, 14ms</td>
+</tr>
+<tr>
+<td>GET /</td>
+<td>PASS</td>
+<td>200, 17ms</td>
+</tr>
+<tr>
+<td>GET /docs</td>
+<td>PASS</td>
+<td>200, 3ms</td>
+</tr>
+<tr>
+<td>GET /v1/system/status</td>
+<td>PASS</td>
+<td>200, 45ms</td>
+</tr>
+<tr>
+<td>GET /v1/contracts</td>
+<td>PASS</td>
+<td>200, 18ms</td>
+</tr>
+<tr>
+<td>GET /harness/regression</td>
+<td>PASS</td>
+<td>200, 2ms</td>
+</tr>
+<tr>
+<td>GET /v1/system/status (bad-token)</td>
+<td>PASS</td>
+<td>403, 3ms</td>
+</tr>
+<tr>
+<td>POST /v1/check 主链路</td>
+<td>PASS</td>
+<td>200，转人工=True，1639ms</td>
+</tr>
+<tr>
+<td>POST /v1/check 红线 writeback</td>
+<td>PASS</td>
+<td>403</td>
+</tr>
+<tr>
+<td>POST /v1/check 红线 auto_decide</td>
+<td>PASS</td>
+<td>403</td>
+</tr>
+<tr>
+<td>POST /v1/check 红线 send_to_real_person</td>
+<td>PASS</td>
+<td>403</td>
+</tr>
+<tr>
+<td>POST /v1/check 参数缺失</td>
+<td>PASS</td>
+<td>422</td>
+</tr>
+</tbody>
+</table>
+<h2>3.6 性能（2/2 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>健康检查平均延迟</td>
+<td>15.2ms（3 次）</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>核对主链路延迟（含真实模型）</td>
+<td>1321ms</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<h2>3.7 可复现性（5/5 通过）</h2>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>config.yaml 七段齐全</td>
+<td>PASS</td>
+<td>缺失=[]</td>
+</tr>
+<tr>
+<td>知识库文件存在</td>
+<td>PASS</td>
+<td>knowledge.db</td>
+</tr>
+<tr>
+<td>知识库三表结构</td>
+<td>PASS</td>
+<td>facts / evidence / links</td>
+</tr>
+<tr>
+<td>依赖清单完整</td>
+<td>PASS</td>
+<td>5 项</td>
+</tr>
+<tr>
+<td>运行教程含启动/验证步骤</td>
+<td>PASS</td>
+<td>2207 字符</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>四、模型调用真实性专项</h1>
+<p>针对此前 S3-1 / S3-2 两处"真实调用"测试不通过的问题，模型层已改造为"真实调用优先 + 完整证据 + 诚实降级"，并重新验证：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>本地验证结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型探测</td>
+<td>online=true、installed=true、reason=模型服务在线</td>
+</tr>
+<tr>
+<td>真实核对调用</td>
+<td>real_call=true、HTTP 200、耗时 2311~3658ms、有 call_id</td>
+</tr>
+<tr>
+<td>换问法输出变化</td>
+<td>薪酬场景抽「薪酬→20000」，岗位场景抽「岗位→区域主管」</td>
+</tr>
+<tr>
+<td>系统状态真实调用统计</td>
+<td>real_chat_calls≥1、degraded_calls=0</td>
+</tr>
+<tr>
+<td>证据接口</td>
+<td><code>/v1/model/calls</code> 返回 probe 与 chat 两类真实调用记录</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>线上演示环境若未注入模型端点，会自动降级抽取并在界面如实标注为"确定性降级（未调用模型）"，不伪造真实调用证据。要让线上也产生真实调用证据，部署时注入 <code>LLM_BASE_URL</code> 等端点环境变量即可。</p>
+</blockquote>
+<hr />
+<h1>五、性能数据</h1>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真实模型调用次数</td>
+<td>3</td>
+</tr>
+<tr>
+<td>调用成功次数</td>
+<td>3</td>
+</tr>
+<tr>
+<td>平均调用耗时</td>
+<td>3215.9 ms</td>
+</tr>
+<tr>
+<td>核对主链路耗时</td>
+<td>1321.2 ms</td>
+</tr>
+<tr>
+<td>健康检查平均延迟</td>
+<td>15.2 ms</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>六、缺陷与风险</h1>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未通过用例</td>
+<td>无</td>
+<td>—</td>
+</tr>
+<tr>
+<td>线上真实模型证据</td>
+<td>线上沙箱默认无模型端点，未注入时降级抽取（已如实标注）</td>
+<td>中：需注入端点以展示真实调用</td>
+</tr>
+<tr>
+<td>会话与审计存储</td>
+<td>进程内存储，服务重启后清空</td>
+<td>低：演练环境可接受</td>
+</tr>
+<tr>
+<td>演示凭据明文</td>
+<td>演示账号口令与 Legacy Token 硬编码</td>
+<td>低：演练设计，真实系统须改造</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>七、测试结论</h1>
+<p>全系统 65 项测试 100% 通过，功能、安全红线、边界处理、HTTP 接口、性能与可复现性均达标；真实模型调用链路在本地环境已验证可用，并具备完整的调用证据能力。系统在演练范围内满足交付要求。建议在正式部署时注入真实模型端点、将会话/审计迁移到持久化存储，并替换演示凭据。</p>
+<hr />
+<h1>附录：测试执行命令</h1>
+<pre><code class="language-bash"># 启动服务
+python scripts/init_knowledge.py
+python start.py
+
+# 运行全面测试
+python tests/comprehensive_test.py
+
+# 结果输出：test-results.json（65 用例明细）
+</code></pre>
+  </section>
+</body>
+</html>
